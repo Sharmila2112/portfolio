@@ -265,7 +265,7 @@ function tileHTML(p, rank) {
 
 function rowHTML(def) {
   const list = def.ids ? def.ids.map((id) => projects.find((p) => p.id === id)) : projects.filter((p) => p.cats.includes(def.key));
-  return `<section class="row reveal" data-row="${def.key}" aria-labelledby="row-${def.key}">
+  return `<section class="row" data-row="${def.key}" aria-labelledby="row-${def.key}">
     <div class="row-head"><h2 class="row-title" id="row-${def.key}">${esc(def.title)}</h2><span class="row-sub">${esc(def.sub)}</span></div>
     <div class="rail-wrap">
       <button class="rail-btn prev" type="button" aria-label="Scroll ${esc(def.title)} left" disabled>${ICON.left}</button>
@@ -278,7 +278,7 @@ function rowHTML(def) {
 const rowsEl = document.getElementById('rows');
 function spotlightHTML() {
   const p = projects.find((x) => x.id === 'forgevision');
-  return `<section class="spotlight reveal" data-row="top" aria-labelledby="spot-title">
+  return `<section class="spotlight" data-row="top" aria-labelledby="spot-title">
     <div class="spot-copy">
       <p class="row-eyebrow">Latest project</p>
       <h2 class="spot-title" id="spot-title">${esc(p.title)}</h2>
@@ -455,6 +455,7 @@ if ('IntersectionObserver' in window) {
   navLinks[0].classList.add('is-current');
 }
 
+try {
 // ============ Opening ident (once per visit) ============
 const ident = document.getElementById('ident');
 try {
@@ -465,6 +466,7 @@ try {
     setTimeout(() => ident.remove(), 2200);
   } else ident.remove();
 } catch { ident.remove(); }
+} catch (err) { console.warn('enhancement skipped', err); }
 
 // ============ Billboard backdrop: drifting neural network ============
 (function backdrop() {
@@ -525,19 +527,24 @@ try {
 
 // ============ Reveal on scroll ============
 const revealTargets = document.querySelectorAll('.band-title, .band-text, .principles li, .episode, .extra-card, .genre-tile, .contact-form, .contact-list, .about-poster');
-if ('IntersectionObserver' in window && !reduceMotion) {
-  revealTargets.forEach((el) => el.classList.add('reveal'));
-  const io = new IntersectionObserver(
-    (entries) => entries.forEach((e) => {
-      if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); }
-    }),
-    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
-  );
-  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
-} else {
-  document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in-view'));
+try {
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); }
+      }),
+      { threshold: 0.05, rootMargin: '0px 0px -20px 0px' }
+    );
+    revealTargets.forEach((el) => { el.classList.add('reveal'); io.observe(el); });
+    document.documentElement.classList.add('can-reveal');
+    // Safety net: never leave content hidden if the observer stalls
+    setTimeout(() => revealTargets.forEach((el) => el.classList.add('in-view')), 6000);
+  }
+} catch {
+  document.documentElement.classList.remove('can-reveal');
 }
 
+try {
 // Count-up for the stat strip
 if (!reduceMotion) {
   document.querySelectorAll('[data-count]').forEach((el) => {
@@ -552,7 +559,9 @@ if (!reduceMotion) {
     requestAnimationFrame(step);
   });
 }
+} catch (err) { console.warn('enhancement skipped', err); }
 
+try {
 // ============ Card glare (follows the pointer) ============
 if (!reduceMotion && window.matchMedia('(hover: hover)').matches) {
   rowsEl.addEventListener('pointermove', (e) => {
@@ -563,6 +572,7 @@ if (!reduceMotion && window.matchMedia('(hover: hover)').matches) {
     tile.style.setProperty('--my', ((e.clientY - r.top) / r.height) * 100 + '%');
   }, { passive: true });
 }
+} catch (err) { console.warn('enhancement skipped', err); }
 
 // ============ Scroll progress ============
 const progress = document.getElementById('progress');

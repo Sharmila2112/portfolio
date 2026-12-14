@@ -145,8 +145,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .bb-portrait img {
   width: 100%; height: 100%; object-fit: cover; object-position: center 20%;
-  filter: saturate(1.05) contrast(1.05) brightness(0.8);
+  filter: sepia(0.3) saturate(0.95) hue-rotate(-12deg) brightness(0.72) contrast(1.12);
   animation: kenBurns 24s ease-in-out infinite alternate;
+}
+.bb-portrait::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 55% 60% at 55% 34%, rgba(7, 7, 11, 0) 40%, rgba(7, 7, 11, 0.82) 100%),
+    linear-gradient(200deg, rgba(255, 106, 61, 0.18), rgba(139, 108, 255, 0.12));
 }
 @keyframes kenBurns { from { transform: scale(1.02); } to { transform: scale(1.1) translate(-1.5%, 1%); } }
 .bb-vignette {
@@ -327,7 +333,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .about-band { display: grid; grid-template-columns: minmax(220px, 360px) 1fr; gap: clamp(30px, 6vw, 80px); align-items: center; }
 .about-poster { position: relative; border-radius: 14px; overflow: hidden; aspect-ratio: 2 / 3; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--line); }
-.about-poster img { width: 100%; height: 100%; object-fit: cover; }
+.about-poster img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; filter: sepia(0.25) hue-rotate(-12deg) brightness(0.85) contrast(1.08); }
 .about-poster::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(7, 7, 11, 0.85), transparent 45%), linear-gradient(135deg, rgba(255, 106, 61, 0.25), transparent 50%); }
 .poster-tag { position: absolute; left: 16px; bottom: 16px; z-index: 1; font-family: var(--display); font-weight: 800; letter-spacing: 0.24em; font-size: 11px; text-transform: uppercase; color: var(--amber); }
 .principles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 26px; }

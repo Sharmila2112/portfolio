@@ -207,10 +207,10 @@ function tileHTML(p, rank) {
   const uid = ++uidCounter;
   const code = p.links[0].href;
   return `<article class="tile" data-id="${p.id}">
+    ${rank ? `<span class="rank" aria-hidden="true">${rank}</span>` : ''}
     <div class="poster" style="--p-bg:${p.hue[0]}">
       ${art(p, uid)}
       ${p.badge ? `<span class="poster-badge">${esc(p.badge)}</span>` : ''}
-      ${rank ? `<span class="rank" aria-hidden="true">${rank}</span>` : ''}
       <div class="poster-label"><small>${esc(p.kicker)}</small><strong>${esc(p.title)}</strong></div>
     </div>
     <button class="tile-btn" type="button" aria-label="${esc(p.title)}: details" data-open="${p.id}"></button>
@@ -321,7 +321,8 @@ function openModal(id) {
     </div>`;
   modal.hidden = false;
   document.body.classList.add('no-scroll');
-  panel.focus();
+  modal.scrollTop = 0;
+  panel.focus({ preventScroll: true });
   const chart = modalBody.querySelector('.m-chart');
   if (chart) requestAnimationFrame(() => requestAnimationFrame(() => chart.classList.add('go')));
 }

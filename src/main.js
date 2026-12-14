@@ -16,6 +16,30 @@ const CAT_LABEL = {
 
 const projects = [
   {
+    id: 'forgevision',
+    title: 'ForgeVision AI',
+    kicker: 'Industrial inspection',
+    badge: 'New',
+    cats: ['cv', 'fullstack', 'genai'],
+    hue: ['#071a24', '#ff8a3d', '#ffd29a'],
+    motif: 'inspect',
+    highlight: '192 tests · 8 CI jobs passing',
+    summary:
+      'A full-stack industrial visual inspection platform. Upload an image of a manufactured part and it runs whichever trained models are available (classification, anomaly detection, object detection and defect segmentation), stores every result against the SHA-256-verified checkpoint that produced it, shows why the model decided with Grad-CAM, anomaly heatmaps, boxes and masks, and writes an inspection report that may only restate stored evidence. If no model can run, it says so instead of guessing.',
+    facts: [
+      'Small CNN, ResNet-18 and ViT classifiers, Faster R-CNN detection, U-Net segmentation and an autoencoder anomaly detector trained on normal parts only, all served on CPU',
+      'Evidence-grounded reports: TF-IDF retrieval over a licensed knowledge base, a template writer and an optional local LLM whose text is rejected unless every number and citation traces to stored results',
+      'FastAPI, PostgreSQL 16 and Next.js in Docker Compose, with Alembic migrations, upload validation and a CI job that builds and boots the Docker image',
+      'Licence-gated Colab notebooks for KolektorSDD2 are ready; they have not run on real data yet, so no real-data metric is claimed',
+    ],
+    stack: ['PyTorch', 'Faster R-CNN', 'U-Net', 'Grad-CAM', 'FastAPI', 'PostgreSQL', 'Next.js', 'Docker'],
+    links: [
+      { label: 'Code', href: GH + 'ForgeVision-AI' },
+      { label: 'Architecture', href: GH + 'ForgeVision-AI/blob/main/docs/ARCHITECTURE.md' },
+    ],
+    shot: { src: '/forgevision-overview.webp', caption: 'Inspection dashboard, running with labelled synthetic smoke-test models' },
+  },
+  {
     id: 'research',
     title: 'AI Research Paper Assistant',
     kicker: 'Flagship',
@@ -132,7 +156,7 @@ const projects = [
 ];
 
 const rowsDef = [
-  { key: 'top', title: 'Top picks', sub: 'Start here', ids: ['research', 'notes', 'laptop', 'taskmgr'], ranked: true },
+  { key: 'top', title: 'Top picks', sub: 'Start here', ids: ['forgevision', 'research', 'notes', 'laptop', 'taskmgr'], ranked: true },
   { key: 'genai', title: 'GenAI & RAG', sub: 'Grounded, cited, benchmarked' },
   { key: 'agents', title: 'Agents & automation', sub: 'Tools, workflows and email' },
   { key: 'fullstack', title: 'Full-stack builds', sub: 'Apps with tests in CI' },
@@ -145,6 +169,18 @@ function art(p, uid) {
   const g = `g${uid}`;
   const glow = `w${uid}`;
   const motifs = {
+    inspect: `
+      <g transform="translate(150 50)">
+        <rect width="270" height="180" rx="10" fill="#2a3138" stroke="${light}" stroke-opacity=".35"/>
+        ${Array.from({ length: 16 }, (_, i) => `<line x1="10" y1="${14 + i * 10}" x2="260" y2="${14 + i * 10}" stroke="#fff" stroke-opacity="${0.03 + (i % 3) * 0.015}"/>`).join('')}
+        <path d="M70 120 L150 92 L176 96" stroke="#11161b" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <ellipse cx="128" cy="104" rx="70" ry="38" fill="url(#h${uid})"/>
+        <rect x="56" y="74" width="134" height="58" rx="3" fill="none" stroke="${light}" stroke-width="3"/>
+        <rect x="56" y="54" width="148" height="20" fill="${light}"/>
+        <text x="62" y="69" font-family="JetBrains Mono,monospace" font-size="13" font-weight="700" fill="${dark}">scratch · anomaly</text>
+      </g>
+      <line x1="140" y1="150" x2="430" y2="150" stroke="${mid}" stroke-width="2" opacity=".8" filter="url(#${glow})"/>
+      <g transform="translate(40 60)" fill="none" stroke="${light}" stroke-width="3" opacity=".75"><path d="M0 22V0h22M78 0h22v22M100 78v22H78M22 100H0V78"/></g>`,
     rag: `
       <g opacity=".9">
         ${[0, 1, 2].map((i) => `<rect x="${330 + i * 34}" y="${40 + i * 18}" width="120" height="150" rx="8" fill="${dark}" stroke="${light}" stroke-opacity=".5"/>
@@ -184,6 +220,7 @@ function art(p, uid) {
       <linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${light}"/><stop offset="1" stop-color="${mid}"/></linearGradient>
       <radialGradient id="r${uid}" cx=".75" cy=".2" r=".9"><stop offset="0" stop-color="${mid}" stop-opacity=".55"/><stop offset="1" stop-color="${dark}" stop-opacity="0"/></radialGradient>
       <filter id="${glow}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <radialGradient id="h${uid}"><stop offset="0" stop-color="#ff3d2e" stop-opacity=".85"/><stop offset=".5" stop-color="#ffb547" stop-opacity=".45"/><stop offset="1" stop-color="#ffb547" stop-opacity="0"/></radialGradient>
       <marker id="a${uid}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="${light}"/></marker>
     </defs>
     <rect width="560" height="280" fill="${dark}"/>
@@ -239,7 +276,30 @@ function rowHTML(def) {
 }
 
 const rowsEl = document.getElementById('rows');
-rowsEl.innerHTML = rowsDef.map(rowHTML).join('');
+function spotlightHTML() {
+  const p = projects.find((x) => x.id === 'forgevision');
+  return `<section class="spotlight reveal" data-row="top" aria-labelledby="spot-title">
+    <div class="spot-copy">
+      <p class="row-eyebrow">Latest project</p>
+      <h2 class="spot-title" id="spot-title">${esc(p.title)}</h2>
+      <p class="spot-tag">Industrial visual inspection with traceable model outputs, visual explanations and evidence-grounded reports.</p>
+      <ul class="spot-points">
+        <li><b>4</b>vision tasks: classify, detect, segment, anomaly</li>
+        <li><b>192</b>automated tests across ML and backend</li>
+        <li><b>8</b>CI jobs passing on GitHub</li>
+      </ul>
+      <div class="m-actions">
+        <button class="btn btn-play" type="button" data-open="${p.id}">${ICON.play}See how it works</button>
+        <a class="btn btn-glass" href="${p.links[0].href}" target="_blank" rel="noopener">${ICON.ext}Code</a>
+      </div>
+    </div>
+    <div class="spot-screen">
+      <div class="screen-frame"><img src="${p.shot.src}" alt="${esc(p.title)} inspection dashboard" width="1200" height="1042" loading="lazy" decoding="async" /><span class="scan" aria-hidden="true"></span></div>
+      <p class="screen-cap">${esc(p.shot.caption)}</p>
+    </div>
+  </section>`;
+}
+rowsEl.innerHTML = rowsDef.map((d, i) => rowHTML(d) + (i === 0 ? spotlightHTML() : '')).join('');
 
 // Rail arrows
 rowsEl.querySelectorAll('.rail-wrap').forEach((wrap) => {
@@ -268,8 +328,8 @@ genres.forEach((btn) =>
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-pressed', String(on));
     });
-    rowsEl.querySelectorAll('.row').forEach((row) => {
-      row.hidden = !(f === 'all' || row.dataset.row === f);
+    rowsEl.querySelectorAll('.row, .spotlight').forEach((row) => {
+      row.hidden = row.classList.contains('spotlight') ? f !== 'all' : !(f === 'all' || row.dataset.row === f);
       if (!row.hidden) row.classList.add('in-view');
     });
     window.dispatchEvent(new Event('resize'));
@@ -309,6 +369,8 @@ function openModal(id) {
         <dt>Genres</dt><dd>${p.cats.map((c) => esc(CAT_LABEL[c])).join(', ')}</dd>
         <dt>Source</dt><dd><a href="${p.links[0].href}" target="_blank" rel="noopener">GitHub repository</a></dd>
       </dl>
+      ${p.shot ? `
+      <figure class="m-shot"><img src="${p.shot.src}" alt="${esc(p.title)} ${esc(p.shot.caption.toLowerCase())}" loading="lazy" /><figcaption>${esc(p.shot.caption)}</figcaption></figure>` : ''}
       ${p.chart ? `
       <div class="m-chart" aria-label="Retrieval benchmark: top-1 accuracy rose from 63% to 71%, MRR from 0.703 to 0.765">
         <h3>Retrieval benchmark</h3>
@@ -490,6 +552,26 @@ if (!reduceMotion) {
     requestAnimationFrame(step);
   });
 }
+
+// ============ Card glare (follows the pointer) ============
+if (!reduceMotion && window.matchMedia('(hover: hover)').matches) {
+  rowsEl.addEventListener('pointermove', (e) => {
+    const tile = e.target.closest('.tile');
+    if (!tile) return;
+    const r = tile.getBoundingClientRect();
+    tile.style.setProperty('--mx', ((e.clientX - r.left) / r.width) * 100 + '%');
+    tile.style.setProperty('--my', ((e.clientY - r.top) / r.height) * 100 + '%');
+  }, { passive: true });
+}
+
+// ============ Scroll progress ============
+const progress = document.getElementById('progress');
+const setProgress = () => {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  progress.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+};
+window.addEventListener('scroll', setProgress, { passive: true });
+setProgress();
 
 // ============ Contact form (Formspree, no page reload) ============
 const form = document.getElementById('contact-form');
